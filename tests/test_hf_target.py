@@ -47,3 +47,17 @@ def test_compile_defaults_output_dir_from_hf(tmp_path) -> None:
     assert compile_tool._hf_output_dir(path) == "/Game/Dev/UiSpike"
     path.write_text(json.dumps(_spec(None)), encoding="utf-8")
     assert compile_tool._hf_output_dir(path) is None
+
+
+def test_hf_bindings_and_preview_schema() -> None:
+    hf = {
+        "parentClass": "/Script/Angelscript.X",
+        "bindings": {"viewModel": "/Script/Angelscript.Vm", "items": [{"field": "Title", "widget": "TitleText", "property": "Text", "mode": "OneWay"}]},
+        "preview": {"screen": "dev.x", "mockTable": "/Game/DT_X", "states": [{"state": "normal", "row": "normal"}]},
+    }
+    assert _schema_errors(_spec(hf)) == []
+    hf["bindings"]["items"][0]["mode"] = "Tick"
+    hf["preview"]["states"][0]["state"] = "bogus"
+    messages = _schema_errors(_spec(hf))
+    assert any("'Tick' is not one of" in message for message in messages)
+    assert any("'bogus' is not one of" in message for message in messages)

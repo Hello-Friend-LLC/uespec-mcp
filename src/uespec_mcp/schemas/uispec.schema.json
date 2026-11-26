@@ -94,7 +94,58 @@
       "properties": {
         "parentClass": { "type": "string", "minLength": 1 },
         "outputDir": { "type": "string", "pattern": "^/" },
-        "profile": { "type": "string" }
+        "profile": { "type": "string" },
+        "bindings": {
+          "description": "G10: viewmodel context plus One Way (notify-driven, never Tick) bindings, authored into the WBP MVVM view after the rebuild.",
+          "type": "object",
+          "required": ["viewModel", "items"],
+          "properties": {
+            "viewModel": { "type": "string", "minLength": 1 },
+            "name": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["field", "widget", "property"],
+                "properties": {
+                  "field": { "type": "string", "minLength": 1 },
+                  "widget": { "type": "string", "minLength": 1 },
+                  "property": { "type": "string", "minLength": 1 },
+                  "mode": { "type": "string", "enum": ["OneWay"] }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "preview": {
+          "description": "G11: capture_preview_state states with their mock rows; Tools/ui/review/seed_screens.py --from-specs turns them into `mock` recipes.",
+          "type": "object",
+          "required": ["screen", "mockTable", "states"],
+          "properties": {
+            "screen": { "type": "string", "minLength": 1 },
+            "mockTable": { "type": "string", "pattern": "^/" },
+            "hook": { "type": "string" },
+            "states": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["state"],
+                "properties": {
+                  "state": { "type": "string", "enum": ["normal", "hovered", "pressed", "focused", "disabled", "selected"] },
+                  "row": { "type": "string" },
+                  "title": { "type": "string" },
+                  "description": { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
