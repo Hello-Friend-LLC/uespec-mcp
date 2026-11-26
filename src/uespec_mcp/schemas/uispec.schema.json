@@ -65,6 +65,9 @@
         "sourcePrompt": { "type": "string" }
       },
       "additionalProperties": true
+    },
+    "hf": {
+      "$ref": "#/$defs/hfRoot"
     }
   },
   "allOf": [
@@ -84,10 +87,37 @@
     }
   ],
   "$defs": {
+    "hfRoot": {
+      "description": "HF target (HF_UISpecCompiler): compile onto an AngelScript/WBP UserWidget parent. With hf present the widget id rule is ^[A-Za-z][A-Za-z0-9_]*$ (validate.py swaps the pattern) and the compiler rejects stateMachine, viewModel, actions and binding expressions.",
+      "type": "object",
+      "required": ["parentClass"],
+      "properties": {
+        "parentClass": { "type": "string", "minLength": 1 },
+        "outputDir": { "type": "string", "pattern": "^/" },
+        "profile": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "hfWidget": {
+      "type": "object",
+      "properties": {
+        "props": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "slot": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "isVariable": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
     "widget": {
       "type": "object",
       "required": ["type", "id"],
       "properties": {
+        "hf": { "$ref": "#/$defs/hfWidget" },
         "apiVersion": { "type": "string" },
         "type": { "type": "string" },
         "id": {

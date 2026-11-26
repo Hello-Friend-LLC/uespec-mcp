@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from ..bridge import BridgeError, bridge_error_fields, get_bridge, structured_error
@@ -28,7 +29,7 @@ def _compile_one(spec_path: str | None, output_dir: str | None) -> dict[str, Any
 
     bridge = get_bridge()
     default_output_dir = getattr(getattr(bridge, "config", None), "output_dir", None) or "/Game/UESpec/Generated"
-    resolved_output_dir = output_dir.strip() if output_dir else default_output_dir
+    resolved_output_dir = output_dir.strip() if output_dir else (_hf_output_dir(resolved_spec) or default_output_dir)
 
     try:
         result = bridge.compile_spec(resolved_spec, resolved_output_dir)
@@ -52,6 +53,17 @@ def _compile_one(spec_path: str | None, output_dir: str | None) -> dict[str, Any
                 )
             ],
         }
+
+
+def _hf_output_dir(spec_path: Any) -> str | None:
+    """hf.outputDir of an HF-target spec (HF_UISpecCompiler), the default package dir when the caller names none."""
+    try:
+        payload = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    hf = payload.get("hf") if isinstance(payload, dict) else None
+    value = hf.get("outputDir") if isinstance(hf, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def list_existing_specs(base_dir: str | None = None) -> dict[str, Any]:

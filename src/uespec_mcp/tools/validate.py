@@ -33,7 +33,7 @@ def validate_spec(spec_content: str) -> dict[str, Any]:
             "semanticValidation": {"status": "skipped", "reason": "JSON parsing failed."},
         }
 
-    validator = _get_validator()
+    validator = _get_validator(is_hf_spec(parsed))
     warnings = collect_unsupported_key_warnings(parsed, _load_schema())
     schema_errors = sorted(validator.iter_errors(parsed), key=lambda error: _jsonschema_path(error))
     if schema_errors:
@@ -91,8 +91,24 @@ def _load_schema() -> dict[str, Any]:
     return _SCHEMA
 
 
-def _get_validator() -> Draft202012Validator:
-    global _VALIDATOR
+HF_WIDGET_ID_PATTERN = "^[A-Za-z][A-Za-z0-9_]*$"
+_HF_VALIDATOR: Draft202012Validator | None = None
+
+
+def is_hf_spec(parsed: Any) -> bool:
+    """HF target (HF_UISpecCompiler): the document root carries an ``hf`` object."""
+    return isinstance(parsed, dict) and isinstance(parsed.get("hf"), dict)
+
+
+def _get_validator(hf: bool = False) -> Draft202012Validator:
+    global _VALIDATOR, _HF_VALIDATOR
+    if hf:
+        if _HF_VALIDATOR is None:
+            # Widget names of an HF spec are the parent's BindWidget names (PascalCase, Chip_0).
+            schema = json.loads(json.dumps(_load_schema()))
+            schema["$defs"]["widget"]["properties"]["id"]["pattern"] = HF_WIDGET_ID_PATTERN
+            _HF_VALIDATOR = Draft202012Validator(schema)
+        return _HF_VALIDATOR
     if _VALIDATOR is None:
         _VALIDATOR = Draft202012Validator(_load_schema())
     return _VALIDATOR
